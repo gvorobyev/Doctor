@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Домашний Психолог — Доктор Елена</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #e8f0fe 0%, #f0f4ff 50%, #e8f4fd 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 1rem;
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(24,95,165,0.13);
+    padding: 2.5rem 2rem 2rem;
+    width: 100%;
+    max-width: 390px;
+  }
+  .av-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; gap: 10px; }
+  .av-circle {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: linear-gradient(135deg, #d6e8fa, #b8d4f0);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(24,95,165,0.18);
+  }
+  .av-name { font-size: 21px; font-weight: 700; color: #1a1a2e; letter-spacing: -0.3px; }
+  .av-sub { font-size: 13px; color: #7a8fa6; }
+  .fields { display: flex; flex-direction: column; gap: 14px; margin-bottom: 1.5rem; }
+  .fields label { font-size: 12px; color: #7a8fa6; display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .fields input {
+    width: 100%; height: 44px; padding: 0 14px;
+    border: 1.5px solid #e4ecf4; border-radius: 12px;
+    background: #f7fafd; color: #1a1a2e; font-size: 15px;
+    outline: none; transition: border-color 0.2s, background 0.2s;
+  }
+  .fields input:focus { border-color: #185FA5; background: #fff; }
+  .api-note { font-size: 12px; color: #a0b0c0; margin-top: 5px; }
+  .api-note a { color: #185FA5; text-decoration: none; }
+  .api-note a:hover { text-decoration: underline; }
+  .lbtn {
+    width: 100%; height: 46px;
+    background: linear-gradient(135deg, #185FA5, #0C447C);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .lbtn:hover { opacity: 0.92; }
+  .lbtn:active { transform: scale(0.98); }
+  .lerr { font-size: 13px; color: #e24b4a; margin-top: 10px; min-height: 18px; text-align: center; }
+  .hint { font-size: 12px; color: #b0bec5; text-align: center; margin-top: 12px; }
+
+  /* ── CHAT ── */
+  #chat-screen {
+    display: none; flex-direction: column;
+    width: 100%; max-width: 720px;
+    height: 100vh; max-height: 820px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(24,95,165,0.13);
+    overflow: hidden;
+  }
+  .hdr {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f0f4f8;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .hdr-av {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, #d6e8fa, #b8d4f0);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(24,95,165,0.15);
+  }
+  .hdr-name { font-size: 16px; font-weight: 700; color: #1a1a2e; }
+  .hdr-status { font-size: 12px; color: #1D9E75; margin-top: 1px; font-weight: 500; }
+  .out-btn {
+    margin-left: auto; font-size: 13px; color: #7a8fa6;
+    background: none; border: 1px solid #e4ecf4;
+    border-radius: 8px; padding: 6px 14px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .out-btn:hover { background: #f7fafd; }
+
+  .msgs {
+    flex: 1; overflow-y: auto; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    background: #f7fafd;
+  }
+  .msgs::-webkit-scrollbar { width: 4px; }
+  .msgs::-webkit-scrollbar-track { background: transparent; }
+  .msgs::-webkit-scrollbar-thumb { background: #d0dce8; border-radius: 4px; }
+
+  .msg { display: flex; gap: 8px; align-items: flex-end; max-width: 82%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot  { align-self: flex-start; }
+  .msg-av {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #d6e8fa, #b8d4f0);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .bubble { padding: 10px 15px; border-radius: 18px; font-size: 14px; line-height: 1.65; }
+  .msg.bot  .bubble {
+    background: #fff; border: 1px solid #e8eef5;
+    border-bottom-left-radius: 4px; color: #1a1a2e;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, #185FA5, #0C447C);
+    color: #fff; border-bottom-right-radius: 4px;
+  }
+
+  .dots { display: flex; gap: 5px; align-items: center; padding: 3px 2px; }
+  .dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #b0bec5; animation: bop 1.3s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .22s; }
+  .dots span:nth-child(3) { animation-delay: .44s; }
+  @keyframes bop { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-7px)} }
+
+  .irow {
+    display: flex; gap: 10px; padding: 12px 16px;
+    border-top: 1px solid #f0f4f8; background: #fff; flex-shrink: 0;
+  }
+  .irow textarea {
+    flex: 1; min-height: 44px; max-height: 110px; resize: none;
+    padding: 11px 14px; border: 1.5px solid #e4ecf4; border-radius: 14px;
+    font-size: 14px; font-family: inherit; color: #1a1a2e;
+    background: #f7fafd; outline: none; line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+  .irow textarea:focus { border-color: #185FA5; background: #fff; }
+  .sbtn {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #185FA5, #0C447C);
+    border: none; border-radius: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; align-self: flex-end;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .sbtn:hover { opacity: 0.88; }
+  .sbtn:active { transform: scale(0.95); }
+  .sbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .err-bubble {
+    background: #fff5f5; border: 1px solid #fccaca;
+    color: #a32d2d; border-radius: 10px; padding: 10px 14px;
+    font-size: 13px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="av-wrap">
+      <div class="av-circle">
+        <svg width="38" height="38" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="12" r="5.5" fill="#185FA5"/>
+          <path d="M5 27c0-6.075 4.925-11 11-11s11 4.925 11 11" stroke="#185FA5" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="av-name">Доктор Елена</div>
+      <div class="av-sub">Психолог · Онлайн-кабинет</div>
+    </div>
+    <div class="fields">
+      <div>
+        <label>Ваше имя</label>
+        <input type="text" id="uname" placeholder="Например: Александр"/>
+      </div>
+      <div>
+        <label>Пароль</label>
+        <input type="password" id="upass" placeholder="Минимум 3 символа"/>
+      </div>
+      <div>
+        <label>Anthropic API Key</label>
+        <input type="password" id="apikey" placeholder="sk-ant-api03-..."/>
+        <div class="api-note">
+          Получите бесплатно на
+          <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>
+        </div>
+      </div>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Начать сеанс</button>
+    <div class="lerr" id="lerr"></div>
+    <div class="hint">Запустите server.js перед открытием этой страницы</div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="chat-screen">
+  <div class="hdr">
+    <div class="hdr-av">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="12" r="5.5" fill="#185FA5"/>
+        <path d="M5 27c0-6.075 4.925-11 11-11s11 4.925 11 11" stroke="#185FA5" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="hdr-name">Доктор Елена</div>
+      <div class="hdr-status">● онлайн</div>
+    </div>
+    <button class="out-btn" onclick="doLogout()">Завершить сеанс</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="irow">
+    <textarea id="tinput"
+      placeholder="Напишите сообщение... (Enter — отправить, Shift+Enter — новая строка)"
+      rows="1" onkeydown="onKey(event)" oninput="resizeTA(this)"></textarea>
+    <button class="sbtn" id="sbtn" onclick="sendMsg()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+let uname = '', apiKey = '', hist = [], busy = false;
+
+const SYSTEM = `Ты — Доктор Елена, опытный и сострадательный психолог. Ты ведёшь приём онлайн.
+Принципы:
+- Говоришь ТОЛЬКО по-русски, тепло и профессионально
+- Не даёшь директивных советов — задаёшь вопросы, помогаешь человеку разобраться в себе
+- Применяешь когнитивно-поведенческую терапию и активное слушание
+- Не ставишь диагнозов и не назначаешь лекарств
+- Помнишь всё сказанное в рамках сессии
+- Пишешь короткими понятными абзацами
+- При первом сообщении тепло поприветствуй по имени и спроси, что беспокоит`;
+
+const ico = `<svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+  <circle cx="16" cy="12" r="5.5" fill="#185FA5"/>
+  <path d="M5 27c0-6.075 4.925-11 11-11s11 4.925 11 11" stroke="#185FA5" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+function esc(t) {
+  return String(t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\n/g,'<br>');
+}
+
+function doLogin() {
+  const u = document.getElementById('uname').value.trim();
+  const p = document.getElementById('upass').value.trim();
+  const k = document.getElementById('apikey').value.trim();
+  const e = document.getElementById('lerr');
+  if (u.length < 3) { e.textContent = 'Имя должно содержать минимум 3 символа.'; return; }
+  if (p.length < 3) { e.textContent = 'Пароль должен содержать минимум 3 символа.'; return; }
+  if (!k.startsWith('sk-ant-')) { e.textContent = 'Введите корректный API ключ (начинается с sk-ant-).'; return; }
+  e.textContent = '';
+  uname = u; apiKey = k;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('chat-screen').style.display = 'flex';
+  startSession();
+}
+
+function doLogout() {
+  hist = []; uname = ''; apiKey = '';
+  document.getElementById('msgs').innerHTML = '';
+  ['uname','upass','apikey'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('chat-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function appendMsg(role, html) {
+  const w = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = role === 'bot'
+    ? `<div class="msg-av">${ico}</div><div class="bubble">${html}</div>`
+    : `<div class="bubble">${html}</div>`;
+  w.appendChild(d);
+  w.scrollTop = w.scrollHeight;
+}
+
+function showTyping() {
+  const w = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typ';
+  d.innerHTML = `<div class="msg-av">${ico}</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>`;
+  w.appendChild(d); w.scrollTop = w.scrollHeight;
+}
+function removeTyping() { const t = document.getElementById('typ'); if(t) t.remove(); }
+
+async function callAPI(text) {
+  hist.push({ role: 'user', content: text });
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apiKey, system: SYSTEM, messages: hist })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Ошибка сервера ' + res.status);
+  const reply = (data.content || []).map(b => b.text || '').join('').trim();
+  if (!reply) throw new Error('Пустой ответ от API');
+  hist.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+async function startSession() {
+  busy = true;
+  document.getElementById('sbtn').disabled = true;
+  showTyping();
+  try {
+    const reply = await callAPI(`Привет, меня зовут ${uname}.`);
+    removeTyping();
+    appendMsg('bot', esc(reply));
+  } catch(err) {
+    removeTyping();
+    appendMsg('bot', `<div class="err-bubble">⚠ Ошибка: ${esc(err.message)}<br><br>Убедитесь, что server.js запущен командой <b>node server.js</b></div>`);
+  }
+  busy = false;
+  document.getElementById('sbtn').disabled = false;
+  document.getElementById('tinput').focus();
+}
+
+async function sendMsg() {
+  if (busy) return;
+  const ta = document.getElementById('tinput');
+  const txt = ta.value.trim();
+  if (!txt) return;
+  ta.value = ''; ta.style.height = 'auto';
+  appendMsg('user', esc(txt));
+  busy = true;
+  document.getElementById('sbtn').disabled = true;
+  showTyping();
+  try {
+    const reply = await callAPI(txt);
+    removeTyping();
+    appendMsg('bot', esc(reply));
+  } catch(err) {
+    removeTyping();
+    hist.pop();
+    appendMsg('bot', `<div class="err-bubble">⚠ ${esc(err.message)}</div>`);
+  }
+  busy = false;
+  document.getElementById('sbtn').disabled = false;
+  ta.focus();
+}
+
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+function resizeTA(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+document.getElementById('upass').addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('apikey').focus();
+});
+document.getElementById('apikey').addEventListener('keydown', e => {
+  if(e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>
